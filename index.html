@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#123f75">
+  <title>Electricity Billing Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #123f75;
+      --blue: #2468b4;
+      --blue-light: #eaf3ff;
+      --ink: #1b2b41;
+      --muted: #718096;
+      --line: #e2eaf3;
+      --surface: #ffffff;
+      --background: #f4f7fb;
+      --green: #188568;
+      --red: #b42318;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      color: var(--ink);
+      background: var(--background);
+    }
+
+    button, input { font: inherit; }
+
+    .app-shell { min-height: 100vh; }
+
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 2;
+      display: flex;
+      width: 238px;
+      flex-direction: column;
+      padding: 26px 18px;
+      color: #fff;
+      background: var(--navy);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 10px 34px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: .01em;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 12px;
+      color: var(--navy);
+      background: #fff;
+    }
+
+    .nav-label {
+      margin: 0 10px 10px;
+      color: #a9c3e2;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 13px;
+      border-radius: 9px;
+      color: #e2edfa;
+      font-size: 14px;
+    }
+
+    .nav-item.active {
+      color: var(--navy);
+      background: #fff;
+      font-weight: 700;
+    }
+
+    .nav-item svg { flex: 0 0 auto; }
+
+    .sidebar-note {
+      margin-top: auto;
+      padding: 15px 13px;
+      border: 1px solid rgb(255 255 255 / 17%);
+      border-radius: 10px;
+      color: #d4e2f3;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .main {
+      max-width: 1600px;
+      min-height: 100vh;
+      margin-left: 238px;
+      padding: 34px clamp(22px, 4vw, 58px) 40px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 27px;
+    }
+
+    .eyebrow {
+      margin: 0 0 7px;
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--ink);
+      font-size: clamp(25px, 3vw, 32px);
+      letter-spacing: -.035em;
+    }
+
+    .topbar p:last-child {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border: 1px solid #dbe8f5;
+      border-radius: 999px;
+      color: #43617e;
+      background: white;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #30a47d;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface);
+      box-shadow: 0 3px 12px rgb(26 54 93 / 3%);
+    }
+
+    .metric-card { padding: 19px 21px; }
+
+    .metric-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .metric-icon {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 10px;
+      color: var(--blue);
+      background: var(--blue-light);
+    }
+
+    .metric-value {
+      overflow: hidden;
+      margin: 13px 0 5px;
+      color: var(--ink);
+      font-size: clamp(21px, 2.4vw, 28px);
+      font-weight: 700;
+      letter-spacing: -.035em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .metric-foot { color: var(--muted); font-size: 12px; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(320px, .95fr) minmax(340px, 1.05fr);
+      align-items: stretch;
+      gap: 20px;
+    }
+
+    .panel { padding: 24px; }
+
+    .panel-heading {
+      margin-bottom: 22px;
+    }
+
+    .panel-heading h2 {
+      margin: 0;
+      font-size: 19px;
+      letter-spacing: -.02em;
+    }
+
+    .panel-heading p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .field { margin-bottom: 16px; }
+
+    .field label {
+      display: block;
+      margin-bottom: 7px;
+      color: #35465c;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .field input {
+      width: 100%;
+      height: 45px;
+      padding: 0 13px;
+      border: 1px solid #d6e0eb;
+      border-radius: 8px;
+      outline: none;
+      color: var(--ink);
+      background: #fff;
+      transition: border-color .15s, box-shadow .15s;
+    }
+
+    .field input::placeholder { color: #a1adba; }
+
+    .field input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgb(36 104 180 / 13%);
+    }
+
+    .rate-box {
+      margin: 19px 0;
+      padding: 14px 15px;
+      border: 1px solid #dce9f8;
+      border-radius: 9px;
+      background: #f7faff;
+    }
+
+    .rate-box h3 {
+      margin: 0 0 10px;
+      color: var(--navy);
+      font-size: 12px;
+    }
+
+    .rate-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 5px 0;
+      color: #52657a;
+      font-size: 12px;
+    }
+
+    .rate-row strong { color: #30455e; font-weight: 600; white-space: nowrap; }
+
+    .disclaimer {
+      margin: 9px 0 0;
+      color: #78899d;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .form-error {
+      min-height: 0;
+      margin: 0;
+      color: var(--red);
+      font-size: 12px;
+    }
+
+    .form-error:not(:empty) { margin: 0 0 12px; }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .button {
+      min-height: 43px;
+      padding: 0 17px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      transition: background .15s, border-color .15s, transform .15s;
+    }
+
+    .button:active { transform: translateY(1px); }
+    .button-primary { flex: 1; color: #fff; background: var(--blue); }
+    .button-primary:hover { background: #1d589a; }
+    .button-secondary { color: #43566d; border-color: #d6e0eb; background: #fff; }
+    .button-secondary:hover { background: #f6f9fc; }
+    .button:focus-visible { outline: 3px solid rgb(36 104 180 / 25%); outline-offset: 2px; }
+
+    .result-placeholder {
+      display: grid;
+      min-height: 320px;
+      align-content: center;
+      justify-items: center;
+      padding: 28px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .placeholder-icon {
+      display: grid;
+      width: 58px;
+      height: 58px;
+      margin-bottom: 16px;
+      place-items: center;
+      border-radius: 17px;
+      color: var(--blue);
+      background: var(--blue-light);
+    }
+
+    .result-placeholder h3 {
+      margin: 0 0 7px;
+      color: var(--ink);
+      font-size: 15px;
+    }
+
+    .result-placeholder p {
+      max-width: 260px;
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .bill-result[hidden], .result-placeholder[hidden] { display: none; }
+
+    .bill-amount {
+      padding: 18px;
+      border-radius: 10px;
+      color: #fff;
+      background: linear-gradient(125deg, #174d89, #287acb);
+    }
+
+    .bill-amount-label {
+      color: #d9eaff;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .bill-amount-value {
+      margin-top: 7px;
+      font-size: clamp(27px, 3vw, 34px);
+      font-weight: 700;
+      letter-spacing: -.04em;
+    }
+
+    .consumer-details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 20px 0;
+    }
+
+    .detail-label {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .detail-value {
+      overflow-wrap: anywhere;
+      color: #2a3d54;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .breakdown-title {
+      margin: 20px 0 9px;
+      font-size: 13px;
+    }
+
+    .breakdown {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .breakdown th, .breakdown td {
+      padding: 10px 6px;
+      border-bottom: 1px solid #edf1f6;
+      text-align: left;
+    }
+
+    .breakdown th {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+
+    .breakdown th:last-child, .breakdown td:last-child { text-align: right; }
+    .breakdown td { color: #43566d; }
+    .breakdown tfoot td { border-bottom: 0; color: var(--ink); font-weight: 700; }
+
+    .footer-note {
+      margin: 20px 0 0;
+      color: #8795a6;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 980px) {
+      .sidebar { width: 195px; }
+      .main { margin-left: 195px; padding-right: 24px; padding-left: 24px; }
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      .sidebar {
+        position: static;
+        width: auto;
+        min-height: auto;
+        padding: 13px 18px;
+      }
+      .brand { padding: 0; }
+      .nav-label, .nav-item, .sidebar-note { display: none; }
+      .main { min-height: auto; margin-left: 0; padding: 25px 16px 30px; }
+      .topbar { margin-bottom: 19px; }
+      .status-pill { display: none; }
+      .metrics { grid-template-columns: 1fr; gap: 10px; margin-bottom: 15px; }
+      .metric-card { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 14px 16px; }
+      .metric-top { display: contents; }
+      .metric-label { grid-column: 1; }
+      .metric-icon { grid-column: 2; grid-row: 1 / span 2; }
+      .metric-value { grid-column: 1; margin: 7px 0 2px; font-size: 22px; }
+      .metric-foot { grid-column: 1; }
+      .panel { padding: 19px; }
+      .consumer-details { gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M13.2 2.8 5.7 13h5.1l-.5 8.2L18.3 11h-5.2l.1-8.2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>VoltDesk</span>
+      </div>
+      <p class="nav-label">Workspace</p>
+      <div class="nav-item active" aria-current="page">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/>
+          <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/>
+          <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/>
+          <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/>
+        </svg>
+        <span>Bill calculator</span>
+      </div>
+      <div class="sidebar-note">
+        A simple workspace for estimating electricity bills from consumer meter readings.
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Electricity billing</p>
+          <h1>Billing dashboard</h1>
+          <p>Calculate and review a consumer bill.</p>
+        </div>
+        <div class="status-pill"><span class="status-dot"></span>Ready to calculate</div>
+      </header>
+
+      <section class="metrics" aria-label="Bill overview" aria-live="polite">
+        <article class="card metric-card">
+          <div class="metric-top">
+            <span class="metric-label">Current bill</span>
+            <span class="metric-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M7 3.8h10a1.7 1.7 0 0 1 1.7 1.7v13a1.7 1.7 0 0 1-1.7 1.7H7a1.7 1.7 0 0 1-1.7-1.7v-13A1.7 1.7 0 0 1 7 3.8Z" stroke="currentColor" stroke-width="1.7"/>
+                <path d="M8.5 8h7m-7 4h2m3 0h2m-7 4h2m3 0h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              </svg>
+            </span>
+          </div>
+          <div class="metric-value" id="billMetric">—</div>
+          <div class="metric-foot">Calculated amount</div>
+        </article>
+        <article class="card metric-card">
+          <div class="metric-top">
+            <span class="metric-label">Units consumed</span>
+            <span class="metric-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M13.2 2.8 5.7 13h5.1l-.5 8.2L18.3 11h-5.2l.1-8.2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </div>
+          <div class="metric-value" id="unitsMetric">—</div>
+          <div class="metric-foot">Current calculation</div>
+        </article>
+        <article class="card metric-card">
+          <div class="metric-top">
+            <span class="metric-label">Top slab reached</span>
+            <span class="metric-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M4 19.5h16M6.5 16V11m5.5 5V5m5.5 11V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+          </div>
+          <div class="metric-value" id="slabMetric">—</div>
+          <div class="metric-foot">Illustrative rate plan</div>
+        </article>
+      </section>
+
+      <section class="workspace" aria-label="Bill calculator and details">
+        <form class="card panel" id="billForm" novalidate>
+          <div class="panel-heading">
+            <h2>Calculate a bill</h2>
+            <p>Enter the consumer details and total units recorded for the billing period.</p>
+          </div>
+
+          <div class="field">
+            <label for="consumerName">Consumer name</label>
+            <input id="consumerName" name="consumerName" type="text" autocomplete="name" placeholder="e.g. Asha Sharma" required>
+          </div>
+          <div class="field">
+            <label for="consumerNumber">Consumer number</label>
+            <input id="consumerNumber" name="consumerNumber" type="text" autocomplete="off" placeholder="e.g. 10458231" required>
+          </div>
+          <div class="field">
+            <label for="unitsConsumed">Units consumed</label>
+            <input id="unitsConsumed" name="unitsConsumed" type="number" inputmode="numeric" min="0" step="1" placeholder="Enter whole units" required>
+          </div>
+
+          <div class="rate-box" aria-label="Illustrative rate slabs">
+            <h3>Sample rate slabs</h3>
+            <div class="rate-row"><span>First 100 units</span><strong>₹1.50 / unit</strong></div>
+            <div class="rate-row"><span>Next 100 units (101–200)</span><strong>₹2.50 / unit</strong></div>
+            <div class="rate-row"><span>Above 200 units</span><strong>₹4.00 / unit</strong></div>
+            <p class="disclaimer">Illustrative rates only. These are not official electricity tariffs.</p>
+          </div>
+
+          <p class="form-error" id="formError" role="alert"></p>
+          <div class="actions">
+            <button class="button button-primary" type="submit">Calculate bill</button>
+            <button class="button button-secondary" type="reset">Clear</button>
+          </div>
+        </form>
+
+        <section class="card panel" aria-labelledby="detailsHeading" aria-live="polite">
+          <div class="panel-heading">
+            <h2 id="detailsHeading">Bill details</h2>
+            <p>Consumer summary and progressive charge breakdown.</p>
+          </div>
+          <div class="result-placeholder" id="resultPlaceholder">
+            <span class="placeholder-icon" aria-hidden="true">
+              <svg width="27" height="27" viewBox="0 0 24 24" fill="none">
+                <path d="M7 3.8h10a1.7 1.7 0 0 1 1.7 1.7v13a1.7 1.7 0 0 1-1.7 1.7H7a1.7 1.7 0 0 1-1.7-1.7v-13A1.7 1.7 0 0 1 7 3.8Z" stroke="currentColor" stroke-width="1.7"/>
+                <path d="M8.5 8h7m-7 4h7m-7 4h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <h3>Your bill summary will appear here</h3>
+            <p>Complete the form and select Calculate bill to see the amount and rate breakdown.</p>
+          </div>
+          <div class="bill-result" id="billResult" hidden>
+            <div class="bill-amount">
+              <div class="bill-amount-label">Total estimated bill</div>
+              <div class="bill-amount-value" id="resultTotal"></div>
+            </div>
+            <div class="consumer-details">
+              <div><span class="detail-label">Consumer name</span><span class="detail-value" id="resultName"></span></div>
+              <div><span class="detail-label">Consumer number</span><span class="detail-value" id="resultNumber"></span></div>
+              <div><span class="detail-label">Units consumed</span><span class="detail-value" id="resultUnits"></span></div>
+              <div><span class="detail-label">Calculation</span><span class="detail-value">Progressive slabs</span></div>
+            </div>
+            <h3 class="breakdown-title">Charge breakdown</h3>
+            <table class="breakdown">
+              <thead>
+                <tr><th>Slab</th><th>Units × rate</th><th>Charge</th></tr>
+              </thead>
+              <tbody id="breakdownRows"></tbody>
+              <tfoot>
+                <tr><td colspan="2">Total</td><td id="breakdownTotal"></td></tr>
+              </tfoot>
+            </table>
+            <p class="footer-note">Estimate uses the sample rates shown on this page. It excludes taxes, fixed fees, and other charges.</p>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    "use strict";
+
+    const form = document.getElementById("billForm");
+    const nameInput = document.getElementById("consumerName");
+    const numberInput = document.getElementById("consumerNumber");
+    const unitsInput = document.getElementById("unitsConsumed");
+    const errorMessage = document.getElementById("formError");
+    const placeholder = document.getElementById("resultPlaceholder");
+    const billResult = document.getElementById("billResult");
+    const billMetric = document.getElementById("billMetric");
+    const unitsMetric = document.getElementById("unitsMetric");
+    const slabMetric = document.getElementById("slabMetric");
+    const currency = new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      minimumFractionDigits: 2
+    });
+
+    function calculateCharges(units) {
+      const slabs = [
+        { label: "0–100 units", limit: 100, rate: 1.5 },
+        { label: "101–200 units", limit: 100, rate: 2.5 },
+        { label: "Above 200 units", limit: Number.POSITIVE_INFINITY, rate: 4 }
+      ];
+      let remaining = units;
+      let total = 0;
+      const charges = [];
+
+      for (const slab of slabs) {
+        const slabUnits = Math.min(remaining, slab.limit);
+        if (slabUnits > 0) {
+          const charge = slabUnits * slab.rate;
+          charges.push({
+            label: slab.label,
+            units: slabUnits,
+            rate: slab.rate,
+            charge
+          });
+          total += charge;
+          remaining -= slabUnits;
+        }
+      }
+      return { total, charges };
+    }
+
+    function setText(id, value) {
+      document.getElementById(id).textContent = value;
+    }
+
+    function clearDashboard() {
+      errorMessage.textContent = "";
+      billMetric.textContent = "—";
+      unitsMetric.textContent = "—";
+      slabMetric.textContent = "—";
+      billResult.hidden = true;
+      placeholder.hidden = false;
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      clearDashboard();
+
+      const consumerName = nameInput.value.trim();
+      const consumerNumber = numberInput.value.trim();
+      const unitsText = unitsInput.value.trim();
+      const units = Number(unitsText);
+
+      if (!consumerName || !consumerNumber || !unitsText) {
+        errorMessage.textContent = "Please enter the consumer name, consumer number, and units consumed.";
+        return;
+      }
+      if (!Number.isSafeInteger(units) || units < 0) {
+        errorMessage.textContent = "Units consumed must be a non-negative whole number.";
+        unitsInput.focus();
+        return;
+      }
+
+      const bill = calculateCharges(units);
+      const topSlab = units <= 100 ? "0–100 units" : units <= 200 ? "101–200 units" : "> 200 units";
+      setText("resultTotal", currency.format(bill.total));
+      setText("resultName", consumerName);
+      setText("resultNumber", consumerNumber);
+      setText("resultUnits", `${units} units`);
+      setText("breakdownTotal", currency.format(bill.total));
+      billMetric.textContent = currency.format(bill.total);
+      unitsMetric.textContent = String(units);
+      slabMetric.textContent = topSlab;
+
+      const rows = document.getElementById("breakdownRows");
+      rows.replaceChildren();
+      for (const item of bill.charges) {
+        const row = document.createElement("tr");
+        for (const value of [
+          item.label,
+          `${item.units} × ${currency.format(item.rate)}`,
+          currency.format(item.charge)
+        ]) {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.appendChild(cell);
+        }
+        rows.appendChild(row);
+      }
+      if (bill.charges.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 3;
+        cell.textContent = "No units charged";
+        row.appendChild(cell);
+        rows.appendChild(row);
+      }
+
+      placeholder.hidden = true;
+      billResult.hidden = false;
+    });
+
+    form.addEventListener("reset", () => {
+      window.setTimeout(clearDashboard, 0);
+    });
+  </script>
+</body>
+</html>
